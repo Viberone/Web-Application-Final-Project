@@ -161,6 +161,20 @@ require __DIR__ . '/includes/header.php';
     </div>
 </form>
 
+<div class="mt-4" id="note-summary">
+    <div class="d-flex flex-wrap align-items-center mb-2">
+        <h6 class="mb-0 mr-3">AI summary</h6>
+        <button type="button" id="summary-btn" class="btn btn-sm btn-outline-primary"
+            <?= $note['id'] ? '' : 'disabled' ?>>Summarize</button>
+    </div>
+    <p class="text-muted small mb-2">The text of this note is sent to Google Gemini to create the summary.</p>
+    <p id="summary-hint" class="text-muted small mb-2 <?= $note['id'] ? 'd-none' : '' ?>">
+        Start writing first. The summary can be created once the note is saved.
+    </p>
+    <div id="summary-result" class="summary-result d-none" aria-live="polite"></div>
+    <p id="summary-error" class="text-danger small mt-2 mb-0 d-none" role="alert"></p>
+</div>
+
 <?php if ($is_owner): ?>
 <div class="mt-4" id="note-labels">
     <h6>Labels</h6>

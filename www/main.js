@@ -60,6 +60,10 @@ $(document).ready(function () {
 					$("#label-hint").addClass("d-none");
 					$("#attachment-input").prop("disabled", false);
 					$("#attachment-hint").addClass("d-none");
+					$("#summary-btn").prop("disabled", false);
+					$("#summary-hint").addClass("d-none");
+					$("#summary-btn").prop("disabled", false);
+					$("#summary-hint").addClass("d-none");
 				}
 				$status.text("Saved");
 			})
@@ -636,5 +640,99 @@ $(document).ready(function () {
 				render(res.shares);
 			}
 		);
+	});
+});
+
+// ---------- AI summary ----------
+$(document).ready(function () {
+	var $btn = $("#summary-btn");
+	if ($btn.length === 0) return;
+
+	var $result = $("#summary-result");
+	var $error = $("#summary-error");
+	var hasSummary = false;
+
+	// If auto-save is still working, wait until it finished so we summarize the latest text
+	function whenSaved(callback, tries) {
+		var status = $("#save-status").text();
+		if ((status === "Typing..." || status === "Saving...") && tries > 0) {
+			setTimeout(function () {
+				whenSaved(callback, tries - 1);
+			}, 300);
+		} else {
+			callback();
+		}
+	}
+
+	$btn.on("click", function () {
+		$error.addClass("d-none");
+		$btn.prop("disabled", true).text("Generating...");
+
+		whenSaved(function () {
+			$.post("/api/ai-summary.php", { note_id: $("#note-form").data("note-id") })
+				.done(function (res) {
+					$result.text(res.summary).removeClass("d-none"); // .text(): the answer can never inject HTML
+					hasSummary = true;
+				})
+				.fail(function (xhr) {
+					if (xhr.status === 401) {
+						window.location.href = "/login.php";
+						return;
+					}
+					$error
+						.text((xhr.responseJSON && xhr.responseJSON.error) || "Could not create the summary. Please try again.")
+						.removeClass("d-none");
+				})
+				.always(function () {
+					$btn.prop("disabled", false).text(hasSummary ? "Regenerate" : "Summarize");
+				});
+		}, 20); // wait at most about 6 seconds
+	});
+});
+
+// ---------- AI summary ----------
+$(document).ready(function () {
+	var $btn = $("#summary-btn");
+	if ($btn.length === 0) return;
+
+	var $result = $("#summary-result");
+	var $error = $("#summary-error");
+	var hasSummary = false;
+
+	// If auto-save is still working, wait until it finished so we summarize the latest text
+	function whenSaved(callback, tries) {
+		var status = $("#save-status").text();
+		if ((status === "Typing..." || status === "Saving...") && tries > 0) {
+			setTimeout(function () {
+				whenSaved(callback, tries - 1);
+			}, 300);
+		} else {
+			callback();
+		}
+	}
+
+	$btn.on("click", function () {
+		$error.addClass("d-none");
+		$btn.prop("disabled", true).text("Generating...");
+
+		whenSaved(function () {
+			$.post("/api/ai-summary.php", { note_id: $("#note-form").data("note-id") })
+				.done(function (res) {
+					$result.text(res.summary).removeClass("d-none"); // .text(): the answer can never inject HTML
+					hasSummary = true;
+				})
+				.fail(function (xhr) {
+					if (xhr.status === 401) {
+						window.location.href = "/login.php";
+						return;
+					}
+					$error
+						.text((xhr.responseJSON && xhr.responseJSON.error) || "Could not create the summary. Please try again.")
+						.removeClass("d-none");
+				})
+				.always(function () {
+					$btn.prop("disabled", false).text(hasSummary ? "Regenerate" : "Summarize");
+				});
+		}, 20); // wait at most about 6 seconds
 	});
 });

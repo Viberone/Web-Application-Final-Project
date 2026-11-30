@@ -155,3 +155,31 @@ body.theme-dark .btn-outline-secondary.active { color: #fff; }
 	font-size: 0.9em;
 	margin-right: 0.25rem;
 }
+
+/* ---------- AI summary ---------- */
+.summary-result {
+	white-space: pre-wrap; /* keep the line breaks the model returns */
+	background-color: var(--note-bg);
+	color: var(--note-fg);
+	border: 1px solid rgba(0, 0, 0, 0.125);
+	border-radius: 0.25rem;
+	padding: 0.75rem 1rem;
+}
+
+body.theme-dark .summary-result {
+	border-color: rgba(255, 255, 255, 0.15);
+}
+
+/* ---------- AI summary ---------- */
+.summary-result {
+	white-space: pre-wrap; /* keep the line breaks the model returns */
+	background-color: var(--note-bg);
+	color: var(--note-fg);
+	border: 1px solid rgba(0, 0, 0, 0.125);
+	border-radius: 0.25rem;
+	padding: 0.75rem 1rem;
+}
+
+body.theme-dark .summary-result {
+	border-color: rgba(255, 255, 255, 0.15);
+}
