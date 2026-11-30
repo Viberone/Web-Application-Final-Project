@@ -17,7 +17,9 @@ if (is_string($_GET['labels'] ?? null) && $_GET['labels'] !== '') {
 
 $filtering = ($q !== '' || $label_ids);
 
-$sql = 'SELECT id, title, content, updated_at, pinned_at, lock_hash FROM notes WHERE user_id = ?';
+$sql = 'SELECT id, title, content, updated_at, pinned_at, lock_hash,
+               (SELECT COUNT(*) FROM note_shares WHERE note_shares.note_id = notes.id) AS share_count
+        FROM notes WHERE user_id = ?';
 $params = [$user_id];
 
 if ($q !== '') {
@@ -71,6 +73,13 @@ $show_tools = ($notes || $filtering);
 $page_title = 'My notes';
 require __DIR__ . '/includes/header.php';
 ?>
+
+<?php if ($unseen_shares > 0): ?>
+    <div class="alert alert-info d-flex justify-content-between align-items-center" role="status">
+        <span>You have <?= (int) $unseen_shares ?> new shared note<?= $unseen_shares > 1 ? 's' : '' ?>.</span>
+        <a href="/shared.php" class="btn btn-sm btn-info">View</a>
+    </div>
+<?php endif; ?>
 
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h2 class="mb-0">My notes</h2>
@@ -126,6 +135,9 @@ require __DIR__ . '/includes/header.php';
                                 <?php endif; ?>
                                 <?php if ($note['lock_hash'] !== null): ?>
                                     <span class="status-icon" role="img" aria-label="Password-protected note">🔒</span>
+                                <?php endif; ?>
+                                <?php if ((int) $note['share_count'] > 0): ?>
+                                    <span class="status-icon" role="img" aria-label="Shared note">👥</span>
                                 <?php endif; ?>
                                 <a href="/note.php?id=<?= (int) $note['id'] ?>" class="stretched-link text-dark">
                                     <?= e($note['title'] !== '' ? $note['title'] : 'Untitled') ?>

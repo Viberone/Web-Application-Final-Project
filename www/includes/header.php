@@ -9,9 +9,14 @@ if (!isset($page_title)) {
 
 // The user's preferences become CSS classes on <body>
 $body_classes = '';
+$unseen_shares = 0; // notes shared with the user that they have not opened yet
 if (is_logged_in()) {
     $prefs = get_preferences($pdo, $_SESSION['user_id']);
     $body_classes = 'font-' . $prefs['font_size'] . ' note-' . $prefs['note_color'] . ' theme-' . $prefs['theme'];
+
+    $stmt = $pdo->prepare('SELECT COUNT(*) FROM note_shares WHERE recipient_id = ? AND seen_at IS NULL');
+    $stmt->execute([$_SESSION['user_id']]);
+    $unseen_shares = (int) $stmt->fetchColumn();
 }
 ?>
 <!DOCTYPE html>
@@ -35,6 +40,9 @@ if (is_logged_in()) {
         <div class="collapse navbar-collapse" id="mainNav">
             <ul class="navbar-nav ml-auto">
                 <?php if (is_logged_in()): ?>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/shared.php">Shared with me<?php if ($unseen_shares > 0): ?> <span class="badge badge-danger"><?= (int) $unseen_shares ?></span><?php endif; ?></a>
+                    </li>
                     <li class="nav-item"><a class="nav-link" href="/labels.php">Labels</a></li>
                     <li class="nav-item"><a class="nav-link" href="/profile.php">Profile</a></li>
                     <li class="nav-item"><a class="nav-link" href="/preferences.php">Preferences</a></li>

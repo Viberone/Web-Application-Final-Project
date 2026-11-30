@@ -22,6 +22,10 @@ $(document).ready(() => {
 $(document).ready(function () {
 	var $form = $("#note-form");
 	if ($form.length === 0) return; // not on the note page
+	$form.on("submit", function (e) {
+		e.preventDefault(); // pressing Enter must never reload the page
+	});
+	if (Number($form.attr("data-can-edit")) !== 1) return; // read-only note: no auto-save
 
 	var noteId = $form.data("note-id") || ""; // empty = note not created yet
 	var $status = $("#save-status");

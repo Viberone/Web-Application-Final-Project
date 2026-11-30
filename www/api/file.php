@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/database.php';
 require_once __DIR__ . '/../includes/note-lock.php';
+require_once __DIR__ . '/../includes/note-access.php';
 
 if (!is_logged_in()) {
     http_response_code(401);
@@ -10,23 +11,20 @@ if (!is_logged_in()) {
 
 $id = (int) ($_GET['id'] ?? 0);
 
-// Join with notes so we can check that the note belongs to this user
-$stmt = $pdo->prepare(
-    'SELECT a.original_name, a.stored_name, a.mime_type, a.size, a.note_id, n.lock_hash
-     FROM attachments a
-     JOIN notes n ON n.id = a.note_id
-     WHERE a.id = ? AND n.user_id = ?'
-);
-$stmt->execute([$id, $_SESSION['user_id']]);
+$stmt = $pdo->prepare('SELECT original_name, stored_name, mime_type, note_id FROM attachments WHERE id = ?');
+$stmt->execute([$id]);
 $att = $stmt->fetch();
 
-$path = $att ? __DIR__ . '/../uploads/' . $att['stored_name'] : '';
-if (!$att || !is_file($path)) {
+// The user must have access to the note the file belongs to (owner or recipient)
+$access = $att ? get_note_access($pdo, $att['note_id'], $_SESSION['user_id']) : null;
+
+$path = $att ? __DIR__ . '/../uploads/' . basename($att['stored_name']) : '';
+if (!$att || !$access || !is_file($path)) {
     http_response_code(404);
     exit;
 }
 
-if (!note_is_unlocked($att['note_id'], $att['lock_hash'])) {
+if (!note_is_unlocked($att['note_id'], $access['lock_hash'])) {
     http_response_code(403);
     exit;
 }
