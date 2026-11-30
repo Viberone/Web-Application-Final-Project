@@ -40,6 +40,10 @@ require __DIR__ . '/includes/header.php';
     <div class="col-12 col-md-8 col-lg-5">
         <h2 class="mb-4">Log in</h2>
 
+        <?php if (isset($_GET['reset'])): ?>
+            <div class="alert alert-success" role="status">Your password has been reset. Please log in with your new password.</div>
+        <?php endif; ?>
+
         <?php if ($error !== ''): ?>
             <div class="alert alert-danger"><?= e($error) ?></div>
         <?php endif; ?>
@@ -54,6 +58,8 @@ require __DIR__ . '/includes/header.php';
                 <label for="password">Password</label>
                 <input type="password" class="form-control" id="password" name="password" required>
             </div>
+
+            <p class="small text-right"><a href="/forgot-password.php">Forgot your password?</a></p>
 
             <button type="submit" class="btn btn-primary btn-block">Log in</button>
         </form>

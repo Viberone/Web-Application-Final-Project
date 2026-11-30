@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/includes/auth.php';
 require_once __DIR__ . '/includes/database.php';
+require_once __DIR__ . '/includes/mailer.php';
 
 // Already logged in? No need to register.
 if (is_logged_in()) {
@@ -51,6 +52,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'INSERT INTO users (email, display_name, password_hash, activation_token) VALUES (?, ?, ?, ?)'
             );
             $stmt->execute([$email, $display_name, $hash, $token]);
+            
+            // Email the activation link. If sending fails, registration still succeeds.
+            $link = app_url('/activate.php?token=' . $token);
+            send_mail(
+                $email,
+                'Activate your account',
+                "Hello $display_name,\n\nPlease activate your account by opening this link:\n$link\n\nIf you did not create this account, you can ignore this email."
+            );
 
             // Log the user in automatically
             session_regenerate_id(true);

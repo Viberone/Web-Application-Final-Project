@@ -1,0 +1,11 @@
+=== 2026-11-30 09:09:30 ===
+To: nguyenhoangminhht2005@gmail.com
+Subject: Activate your account
+
+Hello Nguyễn Hoàng Minh,
+
+Please activate your account by opening this link:
+http://localhost:8080/activate.php?token=4f417dec4d13275e43246acdefbeb5c8d0ab296e3b8a122cc26a5085d624661e
+
+If you did not create this account, you can ignore this email.
+
