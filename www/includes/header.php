@@ -46,6 +46,7 @@ if (is_logged_in()) {
         <div class="collapse navbar-collapse" id="mainNav">
             <ul class="navbar-nav ml-auto">
                 <?php if (is_logged_in()): ?>
+                    <li class="nav-item"><a class="nav-link" href="/test-ai.php">Ask AI</a></li>
                     <li class="nav-item">
                         <a class="nav-link" href="/shared.php">Shared with me<?php if ($unseen_shares > 0): ?> <span class="badge badge-danger"><?= (int) $unseen_shares ?></span><?php endif; ?></a>
                     </li>

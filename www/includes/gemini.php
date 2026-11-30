@@ -60,66 +60,66 @@ function gemini_generate($prompt, $system = null) {
     }
 
     return ['ok' => true, 'text' => trim($text)];
+}
 
-    // Turns a list of texts into embedding vectors (lists of numbers), in the same order.
-    // Returns ['ok' => true, 'vectors' => [[...], [...]]] or ['ok' => false, 'error' => '...'].
-    function gemini_embed($texts) {
-        $config = require __DIR__ . '/ai-config.php';
-        $model = $config['embedding_model'] ?? 'gemini-embedding-001';
+// Turns a list of texts into embedding vectors (lists of numbers), in the same order.
+// Returns ['ok' => true, 'vectors' => [[...], [...]]] or ['ok' => false, 'error' => '...'].
+function gemini_embed($texts) {
+    $config = require __DIR__ . '/ai-config.php';
+    $model = $config['embedding_model'] ?? 'gemini-embedding-001';
 
-        if (!function_exists('curl_init')) {
-            return ['ok' => false, 'error' => 'The AI service is not available on this server.'];
-        }
-
-        $requests = [];
-        foreach ($texts as $text) {
-            $requests[] = [
-                'model'   => 'models/' . $model,
-                'content' => ['parts' => [['text' => $text]]],
-            ];
-        }
-
-        $ch = curl_init('https://generativelanguage.googleapis.com/v1beta/models/' . rawurlencode($model) . ':batchEmbedContents');
-        curl_setopt_array($ch, [
-            CURLOPT_POST           => true,
-            CURLOPT_HTTPHEADER     => [
-                'Content-Type: application/json',
-                'x-goog-api-key: ' . $config['api_key'],
-            ],
-            CURLOPT_POSTFIELDS     => json_encode(['requests' => $requests]),
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_CONNECTTIMEOUT => 10,
-            CURLOPT_TIMEOUT        => 60,
-        ]);
-        $response = curl_exec($ch);
-        $status = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        $curl_error = curl_error($ch);
-        curl_close($ch);
-
-        if ($response === false) {
-            error_log('Gemini embed request failed: ' . $curl_error);
-            return ['ok' => false, 'error' => 'Could not reach the AI service. Please try again.'];
-        }
-
-        if ($status !== 200) {
-            error_log('Gemini embed error ' . $status . ': ' . $response);
-            if ($status === 429) {
-                return ['ok' => false, 'error' => 'The AI service is busy or the usage limit was reached. Please try again in a minute.'];
-            }
-            return ['ok' => false, 'error' => 'The AI service returned an error. Please try again later.'];
-        }
-
-        $data = json_decode($response, true);
-        $vectors = [];
-        foreach (($data['embeddings'] ?? []) as $embedding) {
-            $vectors[] = $embedding['values'] ?? null;
-        }
-
-        if (count($vectors) !== count($texts) || in_array(null, $vectors, true)) {
-            error_log('Gemini embed: unexpected response ' . substr($response, 0, 300));
-            return ['ok' => false, 'error' => 'The AI service returned an unexpected answer. Please try again.'];
-        }
-
-        return ['ok' => true, 'vectors' => $vectors];
+    if (!function_exists('curl_init')) {
+        return ['ok' => false, 'error' => 'The AI service is not available on this server.'];
     }
+
+    $requests = [];
+    foreach ($texts as $text) {
+        $requests[] = [
+            'model'   => 'models/' . $model,
+            'content' => ['parts' => [['text' => $text]]],
+        ];
+    }
+
+    $ch = curl_init('https://generativelanguage.googleapis.com/v1beta/models/' . rawurlencode($model) . ':batchEmbedContents');
+    curl_setopt_array($ch, [
+        CURLOPT_POST           => true,
+        CURLOPT_HTTPHEADER     => [
+            'Content-Type: application/json',
+            'x-goog-api-key: ' . $config['api_key'],
+        ],
+        CURLOPT_POSTFIELDS     => json_encode(['requests' => $requests]),
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_CONNECTTIMEOUT => 10,
+        CURLOPT_TIMEOUT        => 60,
+    ]);
+    $response = curl_exec($ch);
+    $status = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $curl_error = curl_error($ch);
+    curl_close($ch);
+
+    if ($response === false) {
+        error_log('Gemini embed request failed: ' . $curl_error);
+        return ['ok' => false, 'error' => 'Could not reach the AI service. Please try again.'];
+    }
+
+    if ($status !== 200) {
+        error_log('Gemini embed error ' . $status . ': ' . $response);
+        if ($status === 429) {
+            return ['ok' => false, 'error' => 'The AI service is busy or the usage limit was reached. Please try again in a minute.'];
+        }
+        return ['ok' => false, 'error' => 'The AI service returned an error. Please try again later.'];
+    }
+
+    $data = json_decode($response, true);
+    $vectors = [];
+    foreach (($data['embeddings'] ?? []) as $embedding) {
+        $vectors[] = $embedding['values'] ?? null;
+    }
+
+    if (count($vectors) !== count($texts) || in_array(null, $vectors, true)) {
+        error_log('Gemini embed: unexpected response ' . substr($response, 0, 300));
+        return ['ok' => false, 'error' => 'The AI service returned an unexpected answer. Please try again.'];
+    }
+
+    return ['ok' => true, 'vectors' => $vectors];
 }
